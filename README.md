@@ -52,7 +52,6 @@ public class CanalSms implements CanalLembrete {
 lembreteService.adicionarCanal(new CanalSms());
 ```
 
-Nenhuma outra classe precisa mudar.
 
 ## Regras de status
 
@@ -62,4 +61,3 @@ Nenhuma outra classe precisa mudar.
 | PRÓXIMA | faltam até 30 dias **ou** até 500 km |
 | EM DIA | o restante |
 
-Detalhes e decisões de projeto em [MUDANCAS.md](MUDANCAS.md).
