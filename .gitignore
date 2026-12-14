@@ -1,0 +1,6 @@
+target/
+lembretes.txt
+*.class
+.idea/
+*.iml
+.vscode/
