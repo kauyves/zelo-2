@@ -1,12 +1,12 @@
 package com.zelo.service;
 
+import com.zelo.exception.PrestadorNaoEncontradoException;
 import com.zelo.model.PrestadorServico;
 import com.zelo.repository.Repositorio;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 
-/** Cadastro de prestadores. (A busca por localização fica para a próxima etapa.) */
+/** Cadastro e consulta de prestadores (RF06). A busca por localização fica em BuscaPrestadoresFacade. */
 public class PrestadorService {
 
     private final Repositorio<PrestadorServico> repositorio;
@@ -15,15 +15,22 @@ public class PrestadorService {
         this.repositorio = repositorio;
     }
 
+    /** Cadastro simples (categoria OUTRO, sem localização nem nota). */
     public PrestadorServico cadastrar(String nome, String telefone, String descricaoServico, String endereco) {
-        PrestadorServico prestador = new PrestadorServico(nome, telefone, descricaoServico, endereco);
+        return cadastrar(new PrestadorServico(nome, telefone, descricaoServico, endereco));
+    }
+
+    /** Cadastro completo: use PrestadorServico.Builder para montar o prestador. */
+    public PrestadorServico cadastrar(PrestadorServico prestador) {
+        if (prestador == null) {
+            throw new IllegalArgumentException("O prestador é obrigatório.");
+        }
         repositorio.salvar(prestador);
         return prestador;
     }
 
     public PrestadorServico buscar(long id) {
-        return repositorio.buscarPorId(id)
-            .orElseThrow(() -> new NoSuchElementException("Prestador não encontrado: id " + id));
+        return repositorio.buscarPorId(id).orElseThrow(() -> new PrestadorNaoEncontradoException(id));
     }
 
     public List<PrestadorServico> listar() {
