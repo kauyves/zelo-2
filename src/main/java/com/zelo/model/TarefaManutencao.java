@@ -82,6 +82,19 @@ public final class TarefaManutencao extends Entidade {
         return new TarefaManutencao(bem, descricao, TipoPeriodicidade.AMBOS, meses, km, dataBase);
     }
 
+    /**
+     * Reconstrói uma tarefa que já estava salva (usado pela camada de persistência).
+     * Não recalcula o vencimento: usa exatamente a data e a km gravadas.
+     */
+    public static TarefaManutencao restaurar(Bem bem, String descricao, TipoPeriodicidade tipo,
+                                             int meses, double km, LocalDate proximaData, Double proximaKm) {
+        LocalDate dataBase = tipo == TipoPeriodicidade.QUILOMETRAGEM ? null : proximaData;
+        TarefaManutencao tarefa = new TarefaManutencao(bem, descricao, tipo, meses, km, dataBase);
+        tarefa.proximaData = proximaData;
+        tarefa.proximaQuilometragem = proximaKm;
+        return tarefa;
+    }
+
     // ---------- Vencimento ----------
 
     public boolean usaTempo() {
