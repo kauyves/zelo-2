@@ -1,6 +1,7 @@
 package com.zelo.prestadores;
 
 /** Padrão: Command (comportamental) — comando concreto: favoritar um prestador. */
+// Padrão: Command
 public class ComandoFavoritar implements Comando {
 
     private final CatalogoFavoritos catalogo;

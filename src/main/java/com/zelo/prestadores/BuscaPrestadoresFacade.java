@@ -17,6 +17,7 @@ import java.util.Locale;
  * ler o cadastro, calcular a distância (Haversine), aplicar nome/categoria/nota/raio e ordenar.
  * Quem usa (menu, testes) só conhece {@link #buscar(FiltroBusca)}.
  */
+// Padrão: Facade
 public class BuscaPrestadoresFacade {
 
     private final PrestadorService prestadores;

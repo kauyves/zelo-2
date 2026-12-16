@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
  * para poder desfazer a última ação (RF09). O histórico de desfazer vale só durante a execução do programa;
  * os favoritos em si ficam no {@link CatalogoFavoritos} (que pode ser o banco).
  */
+// Padrão: Command
 public class FavoritosService {
 
     private final PrestadorService prestadores;

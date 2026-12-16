@@ -3,6 +3,7 @@ package com.zelo.prestadores;
 import java.util.List;
 
 /** Onde os favoritos ficam guardados (em memória ou no banco). É o "receptor" dos comandos. */
+// Padrão: Command
 public interface CatalogoFavoritos {
 
     /** Adiciona o prestador aos favoritos. Devolve false se ele já era favorito. */
