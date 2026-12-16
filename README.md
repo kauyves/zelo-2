@@ -61,3 +61,58 @@ lembreteService.adicionarCanal(new CanalSms());
 | PRÓXIMA | faltam até 30 dias **ou** até 500 km |
 | EM DIA | o restante |
 
+## Padrões de projeto
+
+Foram aplicados **3 padrões, um de cada categoria** (criação, estrutural e comportamental). Cada um resolve um problema concreto do app, e o código tem um comentário `// Padrão: ...` marcando onde ele está.
+
+| Categoria | Padrão | Problema do app que resolve | Onde está implementado |
+|-----------|--------|-----------------------------|------------------------|
+| Criação | **Builder** | Criar um prestador com vários campos opcionais (categoria, telefone, descrição, endereço, localização, nota) sem um construtor com muitos parâmetros (RF06) | `model/PrestadorServico.java` → classe interna `PrestadorServico.Builder` |
+| Estrutural | **Facade** | Esconder a complexidade de localizar, filtrar e ordenar prestadores atrás de uma única chamada (RF07/RF08) | `prestadores/BuscaPrestadoresFacade.java` |
+| Comportamental | **Command** | Desfazer a última ação de favoritar/desfavoritar (RF09) | `prestadores/Comando.java`, `ComandoFavoritar.java`, `ComandoDesfavoritar.java`, `FavoritosService.java`, `CatalogoFavoritos.java` |
+
+### Builder (criação)
+
+- **Produto:** `PrestadorServico`. Seu construtor completo é `private`, então o objeto só nasce pelo Builder (ou pelo construtor simples de 4 parâmetros, mantido por compatibilidade).
+- **Builder:** `PrestadorServico.Builder`. Só o nome é obrigatório; os métodos `categoria`, `telefone`, `descricaoServico`, `endereco`, `localizacao` e `notaMedia` devolvem o próprio Builder (encadeamento) e `construir()` cria o prestador, validando nome, nota (0 a 5) e coordenadas.
+- **Quem usa:** `app/MenuConsole.java` (cadastro de prestador), `app/DadosDemonstracao.java` (dados da demonstração) e `persistencia/RepositorioPrestadorJdbc.java` (recriar o prestador a partir do banco).
+- **Testes:** `PrestadorServicoTest` (`builderMontaPrestadorCompleto`, `soONomeEObrigatorio`, `rejeitaNotaECoordenadasInvalidas`).
+
+```java
+PrestadorServico p = new PrestadorServico.Builder("Oficina do Jair")
+    .categoria(CategoriaServico.MECANICO)
+    .telefone("(88) 99999-0000")
+    .localizacao(-6.0010, -40.2960)
+    .notaMedia(4.8)
+    .construir();
+```
+
+### Facade (estrutural)
+
+- **Fachada:** `BuscaPrestadoresFacade`, com `buscar(FiltroBusca)` e `buscarProximos(latitude, longitude, raioKm)`.
+- **Subsistema escondido:** ler o cadastro (`PrestadorService`), calcular a distância (`Haversine`), aplicar os filtros de nome, categoria, nota mínima e raio (`FiltroBusca`), validar combinações inválidas e ordenar por distância ou nota (`CriterioOrdenacao`).
+- **Quem usa:** `app/ContextoZelo.java` cria a fachada (`busca()`) e `app/MenuConsole.java` chama `ctx.busca().buscar(filtro)`. O menu não conhece `Haversine` nem a ordenação.
+- **Testes:** `BuscaPrestadoresFacadeTest`.
+
+### Command (comportamental)
+
+| Papel no padrão | Classe |
+|-----------------|--------|
+| Interface do comando | `Comando` (`executar()` e `desfazer()`) |
+| Comandos concretos | `ComandoFavoritar`, `ComandoDesfavoritar` |
+| Receptor (quem realmente guarda os favoritos) | `CatalogoFavoritos`, implementado por `FavoritosEmMemoria` e `persistencia/FavoritosJdbc` |
+| Invocador (executa e guarda o histórico em pilha) | `FavoritosService` |
+| Cliente | `app/MenuConsole.java` (opções favoritar, desfavoritar e desfazer) |
+
+Cada ação vira um objeto que sabe se executar e se desfazer. O `FavoritosService` empilha só os comandos que mudaram algo; `desfazerUltima()` tira o último da pilha e chama `desfazer()`. O histórico de desfazer vale só durante a execução do programa.
+
+- **Testes:** `FavoritosServiceTest`.
+
+### Outros padrões presentes no código
+
+Estes dois não são os principais, mas aparecem no projeto e estão na lista de problemas sugeridos:
+
+| Padrão | Problema do app | Onde está |
+|--------|-----------------|-----------|
+| **Observer** (comportamental) | Avisar vários canais quando uma tarefa vence (RF05) | `service/LembreteService.java` guarda a lista de canais (`adicionarCanal`) e notifica todos em `enviarLembretes()`; cada canal implementa `notificacao/CanalLembrete.java` (`CanalConsole`, `CanalArquivo`, `CanalEmailSimulado`) |
+| **Template Method** (comportamental) | Todos os repositórios SQLite seguem o mesmo roteiro de salvar, buscar, listar e remover | `persistencia/RepositorioJdbc.java`: `salvar()` e os demais métodos fixam o roteiro, e as subclasses (`RepositorioBemJdbc`, `RepositorioTarefaJdbc`, `RepositorioManutencaoJdbc`, `RepositorioPrestadorJdbc`) completam os passos `tabela()`, `mapear()`, `atualizar()` e `inserir()` |
