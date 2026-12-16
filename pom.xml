@@ -15,9 +15,19 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>17</maven.compiler.release>
     <junit.version>5.10.2</junit.version>
+    <sqlite.version>3.44.1.0</sqlite.version>
+    <!-- Classe executada por "mvn compile exec:java" (troque com -Dexec.mainClass=...) -->
+    <exec.mainClass>com.zelo.app.AppZelo</exec.mainClass>
   </properties>
 
   <dependencies>
+    <!-- Banco de dados SQLite via JDBC (arquivo local zelo.db) -->
+    <dependency>
+      <groupId>org.xerial</groupId>
+      <artifactId>sqlite-jdbc</artifactId>
+      <version>${sqlite.version}</version>
+    </dependency>
+
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
@@ -37,13 +47,13 @@
         <version>3.2.5</version>
       </plugin>
       
-      <!-- Permite rodar a demonstração com: mvn compile exec:java -->
+      <!-- Roda o menu com: mvn compile exec:java  (demonstração antiga: -Dexec.mainClass=com.zelo.Main) -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.1.1</version>
         <configuration>
-          <mainClass>com.zelo.Main</mainClass>
+          <mainClass>${exec.mainClass}</mainClass>
         </configuration>
       </plugin>
     </plugins>
