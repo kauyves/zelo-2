@@ -4,3 +4,4 @@ lembretes.txt
 .idea/
 *.iml
 .vscode/
+*.db
